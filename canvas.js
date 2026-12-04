@@ -20,6 +20,9 @@
   };
   function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2200);}
   objects.forEach((el,i)=>{el.dataset.canvasId='object-'+i;el.classList.add('canvas-object');if(!el.matches('button,a')){el.tabIndex=0;el.setAttribute('role','button');}if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.dataset.drag?`Move ${el.dataset.drag} sticker`:`Move ${el.textContent.trim()}`);});
+  // Native image/link dragging otherwise cancels the pointer stream on the badge.
+  hero.addEventListener('dragstart',e=>{if(e.target.closest('.canvas-object'))e.preventDefault();});
+  objects.forEach(el=>$$('img',el).forEach(img=>img.draggable=false));
   const snapshot=()=>({objects:objects.map(el=>({style:el.style.cssText,hidden:el.classList.contains('object-deleted')})),color:hero.style.getPropertyValue('--canvas')||'#FFFFFF',items:structuredClone(items)});
   const initial=snapshot();
   function save(){try{localStorage.setItem('sachin-v3-canvas-v4',JSON.stringify(snapshot()));}catch{}}
